@@ -44,7 +44,7 @@ Future<void> main() async {
         options.dsn =
             'https://5433eccdd090bc38cf6de20c8a5be8c4@o4507475452231680.ingest.us.sentry.io/4507475454590976';
         options.tracesSampleRate = 0.8;
-        options.profilesSampleRate = 0.8;
+        // options.profilesSampleRate = 0.8;
       },
       appRunner: _runApp,
     );
