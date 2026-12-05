@@ -17,6 +17,18 @@ class BasicThemeCubit extends Cubit<BasicThemeState> {
       : _service = service ?? BasicThemeService(),
         super(BasicThemeState());
 
+  void themeLoaded(ThemeData? theme) {
+    if (theme == null) return;
+    emit(
+      state.copyWith(
+        seedColor: theme.colorScheme.primary,
+        colorScheme: theme.colorScheme,
+        isDark: theme.brightness == Brightness.dark,
+        useMaterial3: theme.useMaterial3,
+      ),
+    );
+  }
+
   void themeBrightnessChanged(bool isDark) {
     emit(
       state.copyWith(

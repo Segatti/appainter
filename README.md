@@ -44,3 +44,7 @@ Run the following to launch the code generation:
 Start the app:
 
     flutter run
+
+## Embedding
+
+Use [the embedding guide](EMBEDDING.md) to load and save themes from your own web application.

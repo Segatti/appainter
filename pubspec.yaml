@@ -5,8 +5,13 @@ publish_to: "none"
 version: 2.7.7
 
 environment:
-  sdk: ">=3.0.0 <4.0.0"
-  flutter: 3.38.0
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.38.10 <3.39.0"
+
+workspace:
+  - packages/annotations
+  - packages/builder
+  - example
 
 dependencies:
   appainter_annotations:
@@ -44,6 +49,7 @@ dependencies:
   universal_html: 2.3.0
   universal_io: 2.3.1
   url_launcher: 6.3.2
+  web: 1.1.1
   window_manager: 0.5.1
 
 dev_dependencies:
@@ -58,6 +64,7 @@ dev_dependencies:
   integration_test:
     sdk: flutter
   mocktail: 1.0.4
+  melos: ^7.4.0
   path_provider_platform_interface: 2.1.2
   remove_from_coverage: 2.0.0
   sentry_dart_plugin: 3.2.1
@@ -72,3 +79,13 @@ sentry:
   upload_source_maps: true
   include_native_sources: true
   commits: false
+
+melos:
+  useRootAsPackage: true
+  scripts:
+    generate:
+      description: Generate the editor's state and theme documentation.
+      run: bash tool/flutter.sh pub run build_runner build
+    test:editor:
+      description: Run the Appainter widget and unit tests.
+      run: bash tool/flutter.sh test --no-pub test

@@ -23,12 +23,16 @@ class MyApp extends StatelessWidget {
   final HomeRepository homeRepo;
   final FontRepository fontRepo;
   final AnalyticsRepository analyticsRepo;
+  final ThemeData? initialTheme;
+  final String? initialFontFamily;
 
   const MyApp({
     super.key,
     required this.homeRepo,
     required this.fontRepo,
     required this.analyticsRepo,
+    this.initialTheme,
+    this.initialFontFamily,
   });
 
   @override
@@ -149,18 +153,36 @@ class MyApp extends StatelessWidget {
       textThemeCubit: textThemeCubit,
     );
 
+    final initial = initialTheme;
+    if (initial != null) {
+      advancedThemeCubit
+        ..themeBrightnessChanged(initial.brightness == Brightness.dark)
+        ..useMaterial3Changed(initial.useMaterial3)
+        ..themeChanged(initial);
+      final family = initialFontFamily;
+      if (family != null) {
+        textThemeCubit.fontFamilyChanged(FontData(family, const TextStyle()));
+      }
+    }
+
     return RepositoryProvider.value(
       value: fontRepo,
       child: MultiBlocProvider(
         providers: [
           BlocProvider(
-            create: (_) => HomeCubit(
-              homeRepo: homeRepo,
-              analyticsRepo: analyticsRepo,
-              advancedThemeCubit: advancedThemeCubit,
-            ),
+            create: (_) {
+              final cubit = HomeCubit(
+                homeRepo: homeRepo,
+                analyticsRepo: analyticsRepo,
+                advancedThemeCubit: advancedThemeCubit,
+              );
+              if (initial != null) cubit.editModeChanged(EditMode.advanced);
+              return cubit;
+            },
           ),
-          BlocProvider(create: (_) => BasicThemeCubit()),
+          BlocProvider(
+            create: (_) => BasicThemeCubit()..themeLoaded(initial),
+          ),
           BlocProvider(create: (_) => advancedThemeCubit),
           BlocProvider(create: (_) => colorThemeCubit),
           BlocProvider(create: (_) => appBarThemeCubit),

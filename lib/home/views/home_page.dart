@@ -8,6 +8,8 @@ import 'package:enum_to_string/enum_to_string.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
+import '../../embedded_config.dart';
+
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -23,7 +25,7 @@ class HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    context.read<HomeCubit>().themeUsageFetched();
+    if (!isEmbedded) context.read<HomeCubit>().themeUsageFetched();
   }
 
   @override
@@ -64,28 +66,31 @@ class HomePageState extends State<HomePage> {
       ),
       centerTitle: false,
       actions: [
-        ImportButton(
-          key: const Key('homePage_importButton'),
-          color: color,
-        ),
+        if (!isEmbedded)
+          ImportButton(
+            key: const Key('homePage_importButton'),
+            color: color,
+          ),
         const HorizontalPadding(size: PaddingSize.medium),
         ExportButton(
           key: const Key('homePage_exportButton'),
           color: color,
         ),
         const HorizontalPadding(size: PaddingSize.medium),
-        const AppThemeModeButton(),
-        const HorizontalPadding(size: PaddingSize.medium),
-        const UsageButton(key: Key('homePage_usageButton')),
-        const HorizontalPadding(size: PaddingSize.medium),
-        const GithubButton(key: Key('homePage_githubButton')),
+        if (!isEmbedded) ...[
+          const AppThemeModeButton(),
+          const HorizontalPadding(size: PaddingSize.medium),
+          const UsageButton(key: Key('homePage_usageButton')),
+          const HorizontalPadding(size: PaddingSize.medium),
+          const GithubButton(key: Key('homePage_githubButton')),
+        ],
         const HorizontalPadding(),
       ],
     );
   }
 
   void _listener(BuildContext context, HomeState state) {
-    if (!state.isSdkShowed) {
+    if (!isEmbedded && !state.isSdkShowed) {
       ScaffoldMessenger.of(context).showSnackBar(_buildSdkSnackBar());
       context.read<HomeCubit>().sdkShowed();
     }
@@ -136,21 +141,26 @@ class _ScaffoldBody extends StatelessWidget {
 class _EditorPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: _EditorsContainer(),
-        ),
-        const HorizontalPadding(),
-        Expanded(
-          child: Card(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(4),
-              child: const ThemePreview(),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final narrow = isEmbedded && constraints.maxWidth < 840;
+        return Flex(
+          direction: narrow ? Axis.vertical : Axis.horizontal,
+          children: [
+            Expanded(flex: narrow ? 3 : 1, child: _EditorsContainer()),
+            if (narrow) const VerticalPadding() else const HorizontalPadding(),
+            Expanded(
+              flex: narrow ? 2 : 1,
+              child: Card(
+                child: ClipRRect(
+                  borderRadius: BorderRadius.circular(4),
+                  child: const ThemePreview(),
+                ),
+              ),
             ),
-          ),
-        ),
-      ],
+          ],
+        );
+      },
     );
   }
 }
@@ -227,7 +237,7 @@ class _EditModeHeader extends StatelessWidget {
         Expanded(
           child: _EditModeTabBar(),
         ),
-        const Spacer(),
+        if (!isEmbedded) const Spacer(),
         const _EditModeActions(),
       ],
     );
@@ -276,18 +286,24 @@ class _ThemeConfigs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MyCard(
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 12,
+        runSpacing: 8,
         children: [
           Text(
             'Theme configurations',
             style: Theme.of(context).textTheme.headlineSmall,
           ),
           const Row(
+            mainAxisSize: MainAxisSize.min,
             children: [
               Material3Switch(),
-              HorizontalPadding(),
-              ThemeBrightnessSwitch(),
+              if (!isEmbedded) ...[
+                HorizontalPadding(),
+                ThemeBrightnessSwitch(),
+              ],
             ],
           ),
         ],

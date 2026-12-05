@@ -25,7 +25,7 @@ abstract class AbstractTextStyleEditor<T extends AbstractTextStyleCubit>
             ColorListTile(
               key: const Key('colorPicker'),
               title: 'Color',
-              color: style.color!,
+              color: style.color ?? Theme.of(context).colorScheme.onSurface,
               onColorChanged: cubit.colorChanged,
             ),
             ColorListTile(
@@ -38,7 +38,7 @@ abstract class AbstractTextStyleEditor<T extends AbstractTextStyleCubit>
               key: const Key('fontSizeTextField'),
               labelText: 'Font size',
               onChanged: cubit.fontSizeChanged,
-              initialValue: style.fontSize!.toString(),
+              initialValue: style.fontSize?.toString(),
             ),
             MyTextFormField(
               key: const Key('heightTextField'),
@@ -49,7 +49,9 @@ abstract class AbstractTextStyleEditor<T extends AbstractTextStyleCubit>
             DropdownListTile(
               key: const Key('fontWeightDropdown'),
               title: 'Font weight',
-              value: MyFontWeight().convertToString(style.fontWeight!)!,
+              value: MyFontWeight().convertToString(
+                style.fontWeight ?? FontWeight.normal,
+              )!,
               values: MyFontWeight().names,
               onChanged: cubit.fontWeightChanged,
             ),
@@ -79,7 +81,9 @@ abstract class AbstractTextStyleEditor<T extends AbstractTextStyleCubit>
             DropdownListTile(
               key: const Key('textBaselineDropdown'),
               title: 'Text baseline',
-              value: UtilService.enumToString(style.textBaseline!),
+              value: UtilService.enumToString(
+                style.textBaseline ?? TextBaseline.alphabetic,
+              ),
               values: UtilService.getEnumStrings(TextBaseline.values),
               onChanged: cubit.textBaselineChanged,
             ),
@@ -98,7 +102,9 @@ abstract class AbstractTextStyleEditor<T extends AbstractTextStyleCubit>
             DropdownListTile(
               key: const Key('decorationDropdown'),
               title: 'Decoration',
-              value: MyTextDecoration().convertToString(style.decoration!)!,
+              value: MyTextDecoration().convertToString(
+                style.decoration ?? TextDecoration.none,
+              )!,
               values: MyTextDecoration().names,
               onChanged: cubit.decorationChanged,
             ),

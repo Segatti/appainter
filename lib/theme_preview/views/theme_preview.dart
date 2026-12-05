@@ -20,6 +20,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../../embedded_config.dart';
+
 class ThemePreview extends StatelessWidget {
   final List<PreviewBody> _pages = const [
     ButtonsPage(),
@@ -161,6 +163,7 @@ class ThemePreview extends StatelessWidget {
             state.editMode == EditMode.basic ? basicTheme : advancedTheme;
 
         return DevicePreview(
+          storage: isEmbedded ? DevicePreviewStorage.none() : null,
           builder: (context) {
             return MaterialApp(
               title: 'Appainter',

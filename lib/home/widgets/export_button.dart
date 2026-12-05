@@ -1,3 +1,4 @@
+import 'package:appainter/advanced_theme/advanced_theme.dart';
 import 'package:appainter/app_bar_theme/app_bar_theme.dart';
 import 'package:appainter/basic_theme/basic_theme.dart';
 import 'package:appainter/bottom_navigation_bar_theme/bottom_navigation_bar_theme.dart';
@@ -18,27 +19,36 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:material_design_icons_flutter/material_design_icons_flutter.dart';
 
-class ExportButton extends StatelessWidget {
+import '../../embedded_config.dart';
+
+class ExportButton extends StatefulWidget {
   final Color color;
 
   const ExportButton({super.key, required this.color});
+
+  @override
+  State<ExportButton> createState() => _ExportButtonState();
+}
+
+class _ExportButtonState extends State<ExportButton> {
+  bool _saving = false;
 
   @override
   Widget build(BuildContext context) {
     return TextButton.icon(
       icon: Icon(
         MdiIcons.applicationExport,
-        color: color,
+        color: widget.color,
       ),
       label: Text(
-        'Export',
-        style: TextStyle(color: color),
+        isEmbedded ? embeddedLabel('save') : 'Export',
+        style: TextStyle(color: widget.color),
       ),
-      onPressed: () => _onPressed(context),
+      onPressed: _saving ? null : () => _onPressed(context),
     );
   }
 
-  void _onPressed(BuildContext context) {
+  Future<void> _onPressed(BuildContext context) async {
     final editMode = context.read<HomeCubit>().state.editMode;
     late final ThemeData theme;
 
@@ -48,7 +58,23 @@ class ExportButton extends StatelessWidget {
       theme = _getAdvancedTheme(context);
     }
 
-    context.read<HomeCubit>().themeExported(theme);
+    final cubit = context.read<HomeCubit>();
+    if (!isEmbedded) {
+      await cubit.themeExported(theme);
+      return;
+    }
+    setState(() => _saving = true);
+    var saved = false;
+    try {
+      saved = await cubit.homeRepo.exportTheme(theme);
+    } finally {
+      if (mounted) {
+        setState(() => _saving = false);
+        ScaffoldMessenger.of(this.context).showSnackBar(
+          SnackBar(content: Text(embeddedLabel(saved ? 'saved' : 'saveError'))),
+        );
+      }
+    }
   }
 
   ThemeData _getAdvancedTheme(BuildContext context) {
@@ -116,6 +142,9 @@ class ExportButton extends StatelessWidget {
         context.read<BodySmallTextStyleCubit>().state.style;
 
     return ThemeData(
+      useMaterial3: isEmbedded
+          ? context.read<AdvancedThemeCubit>().state.useMaterial3
+          : null,
       colorScheme: colorTheme.colorScheme,
       primaryColor: colorTheme.primaryColor,
       primaryColorLight: colorTheme.primaryColorLight,
