@@ -3,6 +3,16 @@ const isEmbedded = bool.fromEnvironment('APPAINTER_EMBEDDED');
 String embeddedLanguage = 'en';
 String? embeddedSaveLabel;
 
+String normalizeEmbeddedLanguage(String? raw) {
+  if (raw == null || raw.isEmpty) return 'en';
+  final code = raw.split('_').first.split('-').first.toLowerCase();
+  return switch (code) {
+    'pt' => 'pt',
+    'es' => 'es',
+    _ => 'en',
+  };
+}
+
 const _labels = {
   'pt': {
     'save': 'Salvar tema',

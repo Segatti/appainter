@@ -40,7 +40,7 @@ Future<void> main() async {
   final bridge = _EmbeddedBridge(parent, channel, parentOrigin);
   try {
     final data = await bridge.connect();
-    embeddedLanguage = data['language'] as String? ?? 'en';
+    embeddedLanguage = normalizeEmbeddedLanguage(data['language'] as String?);
     embeddedSaveLabel = data['saveLabel'] as String?;
     final brightness = Brightness.values.byName(data['variant'] as String);
     final encodedTheme = data['themeJson'] as String?;
